@@ -225,6 +225,11 @@ impl MetricsService {
             "disk_space./root",
             "disk_space._root_",
             "disk_space.rootfs",
+            // Some agents (e.g. Kangaroo) have no chart for "/" itself; these
+            // paths sit on the root filesystem there, so they give the same usage.
+            "disk_space._var_lib_netdata",
+            "disk_space._var_log",
+            "disk_space._tmp",
             "disk_space./dev",
             "disk_space./home",
             "disk_space./var",
