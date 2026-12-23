@@ -225,7 +225,14 @@
               <td>
                 {% if stats %}
                   <div class="load-metric">
-                    <span class="badge {% if stats.load_avg > 2.0 %}bg-danger{% elif stats.load_avg > 1.0 %}bg-warning{% else %}bg-success{% endif %} fs-6">
+                    {# Load means something only against the core count: 16 on a
+                       16-core server is fully busy, on a 2-core one it's 8x
+                       overloaded. Same limits as the load alerts: above 1 per
+                       core is a warning, above 2 per core is critical. #}
+                    {% if stats.cpu_cores > 0 %}{% set cores = stats.cpu_cores %}{% else %}{% set cores = 1 %}{% endif %}
+                    {% set per_core = stats.load_avg / cores %}
+                    <span class="badge {% if per_core > 2.0 %}bg-danger{% elif per_core > 1.0 %}bg-warning{% else %}bg-success{% endif %} fs-6"
+                          title="{% if stats.cpu_cores > 0 %}{{ stats.load_avg | round(precision=2) }} on {{ stats.cpu_cores }} cores ({{ per_core | round(precision=2) }} per core){% else %}core count unknown{% endif %}">
                       {{ stats.load_avg | round(precision=2) }}
                     </span>
                   </div>
