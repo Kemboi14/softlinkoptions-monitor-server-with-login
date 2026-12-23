@@ -432,10 +432,16 @@ impl MetricsService {
         }
 
         // CPU core count — used to make load-average alerts relative to capacity.
-        // Netdata reports this in /api/v1/info as "system_cpu_cores".
+        // Netdata's /api/v1/info calls it "cores_total" (a string, e.g. "16");
+        // "system_cpu_cores" never existed there, so this was always 0 and the
+        // alerts fell back to the flat load threshold.
         let cpu_cores: i64 = info_json
             .as_ref()
-            .and_then(|info| info.get("system_cpu_cores").and_then(json_to_f64))
+            .and_then(|info| {
+                info.get("cores_total")
+                    .or_else(|| info.get("system_cpu_cores"))
+                    .and_then(json_to_f64)
+            })
             .map(|v| v as i64)
             .unwrap_or(0);
 
